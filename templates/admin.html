@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard — FAST-NUCES</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="admin-page">
+
+    <!-- Admin Header -->
+    <header class="admin-header">
+        <div class="admin-header-inner">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+                        <rect width="40" height="40" rx="10" fill="#003366"/>
+                        <text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="13" font-family="Poppins" font-weight="800">FAST</text>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <span class="uni-name">FAST-NUCES</span>
+                    <span class="campus">Admin Dashboard</span>
+                </div>
+            </div>
+            <div class="admin-nav">
+                <a href="/" class="nav-link">Student Portal</a>
+                <a href="/logout" class="btn-logout">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="admin-main">
+
+        <!-- Welcome Banner -->
+        <div class="welcome-banner">
+            <div class="welcome-text">
+                <h1>Welcome back, Admin 👋</h1>
+                <p>Manage the entry test seat allocation records for FAST-NUCES Islamabad.</p>
+            </div>
+            <div class="stats-badge">
+                <div class="stat-num">{{ student_count }}</div>
+                <div class="stat-label">Students in Record</div>
+            </div>
+        </div>
+
+        <!-- Upload Section -->
+        <div class="upload-section">
+            <div class="upload-card">
+                <div class="upload-card-header">
+                    <div class="upload-icon-wrap">
+                        <span class="upload-icon">📁</span>
+                    </div>
+                    <div>
+                        <h2>Upload New Excel File</h2>
+                        <p>Upload an updated .xlsx file to replace all existing student records. The file must contain columns: <code>ARN, Name, Date, Time, LAB, Seat</code></p>
+                    </div>
+                </div>
+
+                {% if success %}
+                <div class="alert alert-success">
+                    <span>✅</span> <strong>Records updated successfully!</strong> {{ student_count }} students are now in the system.
+                </div>
+                {% endif %}
+
+                {% if error %}
+                <div class="alert alert-error">
+                    <span>❌</span> {{ error }}
+                </div>
+                {% endif %}
+
+                <form action="/upload" method="POST" enctype="multipart/form-data" class="upload-form">
+                    <div class="file-drop-zone" id="dropZone">
+                        <div class="drop-content" id="dropContent">
+                            <div class="drop-icon">📂</div>
+                            <p class="drop-text">Drag & drop your Excel file here</p>
+                            <p class="drop-sub">or click to browse</p>
+                            <p class="drop-formats">Supports: .xlsx, .xls</p>
+                        </div>
+                        <input type="file" name="file" id="fileInput" accept=".xlsx,.xls" class="file-input">
+                    </div>
+
+                    <div class="file-preview" id="filePreview" style="display:none;">
+                        <div class="file-preview-inner">
+                            <span class="file-icon">📊</span>
+                            <span class="file-name" id="fileName"></span>
+                            <button type="button" class="file-remove" onclick="clearFile()">✕</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-upload" id="uploadBtn" disabled>
+                        <span>Update Records</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Instructions -->
+            <div class="info-card">
+                <h3>📋 File Format Requirements</h3>
+                <ul>
+                    <li><strong>Column 1:</strong> ARN — Student's registration number</li>
+                    <li><strong>Column 2:</strong> Name — Full name of the student</li>
+                    <li><strong>Column 3:</strong> Date — Exam date</li>
+                    <li><strong>Column 4:</strong> Time — Exam time slot</li>
+                    <li><strong>Column 5:</strong> LAB — Assigned lab name</li>
+                    <li><strong>Column 6:</strong> Seat — PC/Seat number</li>
+                </ul>
+                <div class="info-warning">
+                    ⚠️ Uploading a new file will <strong>replace all existing records</strong>.
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const filePreview = document.getElementById('filePreview');
+        const dropContent = document.getElementById('dropContent');
+        const fileName = document.getElementById('fileName');
+        const uploadBtn = document.getElementById('uploadBtn');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('drag-over');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            const file = e.dataTransfer.files[0];
+            if (file) setFile(file);
+        });
+
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files[0]) setFile(fileInput.files[0]);
+        });
+
+        function setFile(file) {
+            fileName.textContent = file.name;
+            filePreview.style.display = 'block';
+            dropContent.style.display = 'none';
+            uploadBtn.disabled = false;
+            // Transfer to actual input
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            fileInput.files = dt.files;
+        }
+
+        function clearFile() {
+            fileInput.value = '';
+            filePreview.style.display = 'none';
+            dropContent.style.display = 'block';
+            uploadBtn.disabled = true;
+        }
+    </script>
+</body>
+</html>

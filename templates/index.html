@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAST-NUCES Islamabad — Seat Finder</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="student-page">
+
+    <!-- Header -->
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                        <rect width="40" height="40" rx="10" fill="#003366"/>
+                        <text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="14" font-family="Poppins" font-weight="800">FAST</text>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <span class="uni-name">FAST-NUCES</span>
+                    <span class="campus">Islamabad Campus</span>
+                </div>
+            </div>
+            <span class="portal-badge">Entry Test Portal</span>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-bg">
+            <div class="hero-circle c1"></div>
+            <div class="hero-circle c2"></div>
+            <div class="hero-circle c3"></div>
+        </div>
+        <div class="hero-content">
+            <div class="hero-tag">📍 Seat Allocation System</div>
+            <h1 class="hero-title">Find Your<br><span class="accent">Exam Seat</span></h1>
+            <p class="hero-sub">Enter your ARN (Admission Registration Number) below to instantly locate your assigned lab and seat number.</p>
+        </div>
+    </section>
+
+    <!-- Search Section -->
+    <section class="search-section">
+        <div class="search-card">
+            <div class="search-card-header">
+                <div class="search-icon">🔍</div>
+                <h2>Search by ARN</h2>
+                <p>Your ARN was provided at the time of admission</p>
+            </div>
+
+            <form action="/search" method="POST" class="search-form">
+                <div class="input-group">
+                    <label for="arn">ARN Number</label>
+                    <input
+                        type="text"
+                        id="arn"
+                        name="arn"
+                        placeholder="e.g. 2545003"
+                        autocomplete="off"
+                        {% if arn %}value="{{ arn }}"{% endif %}
+                    >
+                </div>
+                <button type="submit" class="btn-search">
+                    <span>Find My Seat</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                    </svg>
+                </button>
+            </form>
+
+            {% if error %}
+            <div class="alert alert-warning">
+                <span>⚠️</span> {{ error }}
+            </div>
+            {% endif %}
+
+            {% if not_found %}
+            <div class="alert alert-error">
+                <div class="alert-icon">❌</div>
+                <div>
+                    <strong>Student Not Found</strong>
+                    <p>No record found for ARN <strong>{{ arn }}</strong>. Please double-check your ARN or contact the exam office.</p>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if student %}
+            <div class="result-card">
+                <div class="result-header">
+                    <div class="result-badge">✅ Seat Confirmed</div>
+                    <h3>{{ student[1] }}</h3>
+                    <span class="arn-badge">ARN: {{ student[0] }}</span>
+                </div>
+                <div class="result-grid">
+                    <div class="result-item highlight">
+                        <div class="result-label">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/>
+                            </svg>
+                            Lab
+                        </div>
+                        <div class="result-value lab-value">{{ student[4] }}</div>
+                    </div>
+                    <div class="result-item highlight">
+                        <div class="result-label">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="2" y="4" width="20" height="16" rx="2"/><path d="M8 2v4M16 2v4"/>
+                            </svg>
+                            Seat
+                        </div>
+                        <div class="result-value seat-value">{{ student[5] }}</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                            </svg>
+                            Date
+                        </div>
+                        <div class="result-value">{{ student[2] }}</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                            Time
+                        </div>
+                        <div class="result-value">{{ student[3] }}</div>
+                    </div>
+                </div>
+                <div class="result-footer">
+                    <p>📌 Please arrive 15 minutes before your scheduled time. Bring copy of your CNIC or B-form, SSC mark sheet or O Level Equivalence, HSSC maksheet or A Level equivalence or entry slip.</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <p>FAST-NUCES Islamabad &nbsp;•&nbsp; Entry Test Seat Allocation System</p>
+        <p class="footer-sub">For assistance, contact the Exam Office</p>
+    </footer>
+
+</body>
+</html>
